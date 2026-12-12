@@ -20,6 +20,7 @@ x-airflow-common: &airflow-common
     AWS_CONFIG_FILE: /home/airflow/.aws/config
     AWS_SHARED_CREDENTIALS_FILE: /home/airflow/.aws/credentials
     GOOGLE_SERVICE_ACCOUNT_FILE: /opt/airflow/project/credentials/google_service_account.json
+    SNOWFLAKE_PRIVATE_KEY_PATH: /opt/airflow/project/credentials/snowflake/pipeline_key.p8
   volumes:
     - ./dags:/opt/airflow/dags                      # live-edit DAGs in dev
     - ./extract:/opt/airflow/project/extract

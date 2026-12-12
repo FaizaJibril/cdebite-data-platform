@@ -45,7 +45,8 @@ def connect():
     return snowflake.connector.connect(
         account=os.environ["SNOWFLAKE_ACCOUNT"],
         user=os.environ["SNOWFLAKE_USER"],
-        password=os.environ["SNOWFLAKE_PASSWORD"],
+        authenticator="SNOWFLAKE_JWT",
+        private_key_file=os.environ["SNOWFLAKE_PRIVATE_KEY_PATH"],
         role=os.environ.get("SNOWFLAKE_ROLE", "CDEBITE_LOADER"),
         warehouse=os.environ.get("SNOWFLAKE_WAREHOUSE", "CDEBITE_WH"),
         database="CDEBITE",

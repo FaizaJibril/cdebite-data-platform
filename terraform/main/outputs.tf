@@ -5,3 +5,7 @@ output "raw_bucket" {
 output "pipeline_user" {
   value = aws_iam_user.pipeline.name
 }
+
+output "snowflake_stage" {
+  value = snowflake_stage_external_s3.raw_lake.fully_qualified_name
+}
