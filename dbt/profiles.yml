@@ -1,0 +1,17 @@
+# All secrets come from environment variables (.env locally, secrets in Docker/CI).
+cdebite:
+  target: dev
+  outputs:
+    dev: &base
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: "{{ env_var('SNOWFLAKE_TRANSFORM_ROLE', 'CDEBITE_TRANSFORMER') }}"
+      warehouse: "{{ env_var('SNOWFLAKE_WAREHOUSE', 'CDEBITE_WH') }}"
+      database: CDEBITE
+      schema: dev
+      threads: 4
+    prod:
+      <<: *base
+      schema: analytics
