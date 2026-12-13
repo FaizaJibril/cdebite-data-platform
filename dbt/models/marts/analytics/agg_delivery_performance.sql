@@ -18,6 +18,7 @@ select
     count_if(late_delay_driver = 'restaurant_prep')                  as late_due_to_restaurant,
     count_if(late_delay_driver = 'courier_transit')                  as late_due_to_courier,
     count_if(late_delay_driver = 'slow_acceptance')                  as late_due_to_acceptance,
-    count_if(late_delay_driver = 'combined')                         as late_combined
+    count_if(late_delay_driver = 'combined')                         as late_combined,
+    count_if(is_delivered and not is_within_rostered_shift)          as deliveries_outside_rostered_shift
 from {{ ref('fct_orders') }}
 group by all

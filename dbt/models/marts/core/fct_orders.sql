@@ -4,7 +4,7 @@
 --     commission on subtotal + delivery fee
 --   - promo discount (assumed funded by CDEBite)
 --   - approved refunds
---   - courier cost (shift pay allocated per order + peak bonus)
+--   - courier cost (hourly rate x minutes engaged + peak bonus; see int_orders__courier_cost)
 with orders as (
     select * from {{ ref('stg_supabase__orders') }}
 ),
@@ -35,6 +35,8 @@ joined as (
         c.commission_pct,
 
         cc.shift_id,
+        cc.is_within_rostered_shift,
+        cc.courier_engaged_mins,
         cc.courier_cost,
 
         coalesce(rf.refund_approved_amount, 0) as refund_amount,
@@ -115,6 +117,8 @@ select
     round(straight_line_distance_km, 2)                    as straight_line_distance_km,
     route_distance_km,
     avg_speed_kmh,
+    is_within_rostered_shift,
+    courier_engaged_mins,
 
     -- payments
     payment_attempts,
