@@ -26,7 +26,12 @@ DBT_BIN = os.environ.get("DBT_BIN", "/opt/dbt-venv/bin/dbt")
 DBT_DIR = f"{PROJECT_DIR}/dbt"
 
 # Same run_id/load_date for every task in a run -> deterministic S3 keys.
-RUN_ARGS = '--run-id "{{ run_id | replace(":", "_") | replace("+", "_") }}" --load-date "{{ ds }}"'
+# Airflow 3: manual runs have no logical date ({{ ds }} is undefined), but every run
+# has run_after, so the load date comes from that.
+RUN_ARGS = (
+    '--run-id "{{ run_id | replace(":", "_") | replace("+", "_") }}" '
+    "--load-date \"{{ dag_run.run_after.strftime('%Y-%m-%d') }}\""
+)
 
 
 def notify_failure(context) -> None:
