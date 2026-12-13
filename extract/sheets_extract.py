@@ -1,8 +1,8 @@
 """Extract the 4 Google Sheets trackers to the raw S3 layer.
 
-The sheets live in one Google Drive folder shared (Viewer) with the pipeline's
-service account. The extractor lists that folder through the Drive API and matches
-each spreadsheet to an entity by file name, so replacing a sheet needs no config change.
+Each sheet is shared (Viewer) with the pipeline's service account. The extractor lists
+the spreadsheets it can see through the Drive API (optionally inside one folder) and
+matches each to an entity by file name, so replacing a sheet needs no config change.
 
 Sheets are static, so each run is a full snapshot. Column names are normalised to
 snake_case; values stay strings so nothing is lost before dbt cleans them.
@@ -24,7 +24,9 @@ log = logging.getLogger("sheets_extract")
 
 SOURCE = "google_sheets"
 SA_FILE = os.environ.get("GOOGLE_SERVICE_ACCOUNT_FILE", "credentials/google_service_account.json")
-FOLDER_ID = os.environ.get("GOOGLE_SHEETS_FOLDER_ID", "1yYTCJgzOw5PUYJtcCIjjLIq62PO9FYw")
+# Optional: restrict discovery to one Drive folder. Empty = every spreadsheet shared
+# with the service account (it can only ever see what was explicitly shared with it).
+FOLDER_ID = os.environ.get("GOOGLE_SHEETS_FOLDER_ID") or None
 
 # entity -> keyword that must appear in the spreadsheet's file name (case-insensitive).
 # Keywords tolerate the source's own typo ('restuarant').
@@ -39,7 +41,7 @@ SPREADSHEET_MIME = "application/vnd.google-apps.spreadsheet"
 
 
 def find_sheets(gc: gspread.Client) -> dict[str, str]:
-    """Return {entity: spreadsheet_id} for the Google Sheets in the shared folder."""
+    """Return {entity: spreadsheet_id} for the Google Sheets shared with the service account."""
     files = gc.list_spreadsheet_files(folder_id=FOLDER_ID)
     found: dict[str, str] = {}
     for entity, keyword in ENTITY_KEYWORDS.items():
