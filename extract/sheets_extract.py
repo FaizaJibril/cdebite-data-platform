@@ -1,14 +1,16 @@
 """Extract the 4 Google Sheets trackers to the raw S3 layer.
 
+The sheets live in one Google Drive folder shared (Viewer) with the pipeline's
+service account. The extractor lists that folder through the Drive API and matches
+each spreadsheet to an entity by file name, so replacing a sheet needs no config change.
+
 Sheets are static, so each run is a full snapshot. Column names are normalised to
-snake_case (sheets often have 'Promo Code ', 'Commission %', etc.); values are kept
-as strings so nothing is lost before dbt cleans them.
+snake_case; values stay strings so nothing is lost before dbt cleans them.
 """
 
 from __future__ import annotations
 
 import argparse
-import json
 import logging
 import os
 from datetime import datetime, timezone
@@ -22,10 +24,32 @@ log = logging.getLogger("sheets_extract")
 
 SOURCE = "google_sheets"
 SA_FILE = os.environ.get("GOOGLE_SERVICE_ACCOUNT_FILE", "credentials/google_service_account.json")
+FOLDER_ID = os.environ.get("GOOGLE_SHEETS_FOLDER_ID", "1yYTCJgzOw5PUYJtcCIjjLIq62PO9FYw")
 
-# entity name -> spreadsheet ID. Set GOOGLE_SHEETS as JSON in .env, e.g.
-# GOOGLE_SHEETS={"promotions": "1AbC...", "restaurant_contracts": "1XyZ..."}
-SHEETS: dict[str, str] = json.loads(os.environ.get("GOOGLE_SHEETS", "{}"))
+# entity -> keyword that must appear in the spreadsheet's file name (case-insensitive).
+# Keywords tolerate the source's own typo ('restuarant').
+ENTITY_KEYWORDS = {
+    "courier_shifts": "courier_shift",
+    "promos": "promo",
+    "commission_contracts": "commission",
+    "support_refunds": "refund",
+}
+
+SPREADSHEET_MIME = "application/vnd.google-apps.spreadsheet"
+
+
+def find_sheets(gc: gspread.Client) -> dict[str, str]:
+    """Return {entity: spreadsheet_id} for the Google Sheets in the shared folder."""
+    files = gc.list_spreadsheet_files(folder_id=FOLDER_ID)
+    found: dict[str, str] = {}
+    for entity, keyword in ENTITY_KEYWORDS.items():
+        matches = [f for f in files if keyword in f["name"].lower().replace(" ", "_")]
+        if len(matches) != 1:
+            names = [f["name"] for f in files]
+            raise RuntimeError(f"{entity}: expected 1 sheet matching '{keyword}', found {len(matches)} in {names}")
+        found[entity] = matches[0]["id"]
+        log.info("%s -> '%s' (%s)", entity, matches[0]["name"], matches[0]["id"])
+    return found
 
 
 def read_sheet(gc: gspread.Client, spreadsheet_id: str) -> pd.DataFrame:
@@ -40,11 +64,10 @@ def read_sheet(gc: gspread.Client, spreadsheet_id: str) -> pd.DataFrame:
 
 
 def main(entities: list[str], run_id: str, load_date: str) -> None:
-    if not SHEETS:
-        raise SystemExit("GOOGLE_SHEETS is not set in .env")
     gc = gspread.service_account(filename=SA_FILE)
+    sheet_ids = find_sheets(gc)
     for entity in entities:
-        df = read_sheet(gc, SHEETS[entity])
+        df = read_sheet(gc, sheet_ids[entity])
         df = add_metadata(df, f"gsheets.{entity}", run_id)
         write_raw_parquet(df, SOURCE, entity, run_id, load_date)
         log.info("%s: %s rows extracted", entity, len(df))
@@ -53,7 +76,7 @@ def main(entities: list[str], run_id: str, load_date: str) -> None:
 if __name__ == "__main__":
     now = datetime.now(timezone.utc)
     p = argparse.ArgumentParser()
-    p.add_argument("--entities", nargs="*", default=list(SHEETS))
+    p.add_argument("--entities", nargs="*", default=list(ENTITY_KEYWORDS))
     p.add_argument("--run-id", default=now.strftime("manual__%Y%m%dT%H%M%S"))
     p.add_argument("--load-date", default=now.strftime("%Y-%m-%d"))
     a = p.parse_args()
