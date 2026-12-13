@@ -165,6 +165,7 @@ resource "snowflake_service_user" "pipeline" {
   comment           = "Airflow / dbt service user"
   default_role      = snowflake_account_role.transformer.name
   default_warehouse = snowflake_warehouse.main.name
+  timezone          = "UTC" # timestamps without an offset are read as UTC
   rsa_public_key    = trimspace(replace(replace(file(var.snowflake_pipeline_public_key_path), "-----BEGIN PUBLIC KEY-----", ""), "-----END PUBLIC KEY-----", ""))
 }
 

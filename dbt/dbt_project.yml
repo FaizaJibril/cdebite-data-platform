@@ -2,6 +2,10 @@ name: cdebite
 version: "1.0.0"
 profile: cdebite
 
+vars:
+  late_delivery_threshold_mins: 60   # an order is "late" if placed -> delivered exceeds this
+  peak_hours: [12, 13, 19, 20]       # lunch + dinner rush (UTC hours) for courier peak bonus
+
 model-paths: ["models"]
 test-paths: ["tests"]
 macro-paths: ["macros"]
@@ -13,7 +17,7 @@ models:
       +materialized: view
     intermediate:
       +schema: intermediate
-      +materialized: ephemeral
+      +materialized: view
     marts:
       +schema: marts
       +materialized: table

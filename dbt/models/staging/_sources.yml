@@ -1,0 +1,30 @@
+version: 2
+
+sources:
+  - name: raw
+    database: CDEBITE
+    schema: RAW
+    description: >
+      Landing tables loaded by extract/snowflake_load.py. Each row is one source record
+      stored as VARIANT in `record`, plus the S3 file it came from and when it was copied.
+    loaded_at_field: _copied_at
+    freshness:
+      warn_after: {count: 2, period: day}
+      error_after: {count: 4, period: day}
+    tables:
+      - name: SUPABASE_USERS
+      - name: SUPABASE_RESTAURANTS
+      - name: SUPABASE_ORDERS
+      - name: SUPABASE_ORDER_ITEMS
+      - name: SUPABASE_PAYMENTS
+      - name: SUPABASE_COURIERS
+      - name: EVENTS_APP_EVENTS
+      - name: EVENTS_DRIVER_GPS_PINGS
+      - name: SHEETS_COURIER_SHIFTS
+        freshness: null   # static dataset
+      - name: SHEETS_PROMOS
+        freshness: null
+      - name: SHEETS_COMMISSION_CONTRACTS
+        freshness: null
+      - name: SHEETS_SUPPORT_REFUNDS
+        freshness: null

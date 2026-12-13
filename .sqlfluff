@@ -1,0 +1,11 @@
+[sqlfluff]
+dialect = snowflake
+templater = jinja
+max_line_length = 160
+# Style rules we intentionally don't enforce (aligned columns, implicit aliases in staging)
+exclude_rules = LT01, LT02, LT05, LT09, AL01, AL07, ST06, RF04, CP02, AM04, ST09, CV03, RF02, AL09, ST07
+
+[sqlfluff:templater:jinja]
+apply_dbt_builtins = true
+load_macros_from_path = dbt/macros,.sqlfluff_stubs/macros
+library_path = .sqlfluff_stubs/libs

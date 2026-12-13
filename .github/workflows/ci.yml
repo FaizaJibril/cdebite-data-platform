@@ -24,7 +24,7 @@ jobs:
       - name: SQL lint (sqlfluff, dbt models)
         run: |
           pip install sqlfluff
-          sqlfluff lint dbt/models --dialect snowflake --templater jinja
+          sqlfluff lint dbt/models   # config in .sqlfluff
 
       - uses: hashicorp/setup-terraform@v3
 
