@@ -70,7 +70,8 @@ def main() -> None:
                 """
             )
             results = cur.fetchall()
-            loaded = sum(1 for r in results if r[1] == "LOADED")
+            # One row per file; a single-column row means "0 files processed".
+            loaded = sum(1 for r in results if len(r) > 1 and r[1] == "LOADED")
             log.info("%s: %s new file(s) loaded", table, loaded)
 
 

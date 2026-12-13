@@ -23,7 +23,7 @@ variable "snowflake_account" {
 }
 
 variable "snowflake_human_user" {
-  description = "Your own Snowflake login name (set in terraform.tfvars, git-ignored)"
+  description = "Your own Snowflake user NAME (SHOW USERS -> name), not the login email (set in terraform.tfvars, git-ignored)"
   type        = string
 }
 
