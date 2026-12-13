@@ -21,6 +21,7 @@ from extract.common import add_metadata, read_state, source_session, to_snake_ca
 log = logging.getLogger("s3_events_extract")
 
 SOURCE_BUCKET = os.environ.get("SOURCE_BUCKET", "cde-capstone-project")
+SOURCE_PREFIX = os.environ.get("SOURCE_PREFIX", "cdebite/")
 SOURCE = "s3_events"
 ENTITIES = ["app_events", "driver_gps_pings"]
 
@@ -37,11 +38,11 @@ def list_parquet_keys(s3, prefix: str) -> dict[str, str]:
 
 def find_entity_prefix(s3, entity: str) -> str:
     """Folder naming in the source bucket may vary in case; match case-insensitively."""
-    resp = s3.list_objects_v2(Bucket=SOURCE_BUCKET, Delimiter="/")
+    resp = s3.list_objects_v2(Bucket=SOURCE_BUCKET, Prefix=SOURCE_PREFIX, Delimiter="/")
     for p in resp.get("CommonPrefixes", []):
-        if p["Prefix"].strip("/").lower() == entity:
+        if p["Prefix"].rstrip("/").split("/")[-1].lower() == entity:
             return p["Prefix"]
-    return f"{entity}/"
+    return f"{SOURCE_PREFIX}{entity}/"
 
 
 def extract_entity(entity: str, run_id: str, load_date: str) -> int:

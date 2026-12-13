@@ -23,6 +23,7 @@ log = logging.getLogger("postgres_extract")
 
 SSM_PARAM = os.environ.get("SUPABASE_SSM_PARAM", "/production/supabase/database/credentials")
 SOURCE = "postgres"
+DB_SCHEMA = os.environ.get("SUPABASE_SCHEMA", "cde_capstone_project")
 
 # table -> column used for incremental loads (tables without updated_at use created_at)
 TABLES = {
@@ -43,7 +44,11 @@ def get_db_credentials() -> dict:
     return {
         "host": creds.get("host") or creds.get("hostname"),
         "port": int(creds.get("port", 5432)),
-        "dbname": creds.get("dbname") or creds.get("database") or creds.get("db_name") or "postgres",
+        "dbname": creds.get("dbname")
+        or creds.get("database_name")
+        or creds.get("database")
+        or creds.get("db_name")
+        or "postgres",
         "user": creds.get("user") or creds.get("username"),
         "password": creds.get("password"),
         "sslmode": "require",
@@ -55,10 +60,10 @@ def extract_table(conn, table: str, watermark_col: str, run_id: str, load_date: 
     last = state.get("watermark")
 
     if last:
-        query = f'SELECT * FROM "{table}" WHERE "{watermark_col}" > %s ORDER BY "{watermark_col}"'
+        query = f'SELECT * FROM "{DB_SCHEMA}"."{table}" WHERE "{watermark_col}" > %s ORDER BY "{watermark_col}"'
         df = pd.read_sql_query(query, conn, params=(last,))
     else:  # first run = full load
-        df = pd.read_sql_query(f'SELECT * FROM "{table}"', conn)
+        df = pd.read_sql_query(f'SELECT * FROM "{DB_SCHEMA}"."{table}"', conn)
 
     if df.empty:
         log.info("%s: no new rows since %s", table, last)
