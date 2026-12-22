@@ -14,6 +14,8 @@ terraform {
 
   # Remote state in S3 (created by terraform/bootstrap).
   # use_lockfile = native S3 state locking, so two people/CI runs can't apply at once.
+  # The bucket name contains the AWS account ID, so it is kept out of git:
+  # terraform init -backend-config=backend.hcl (see backend.hcl.example).
   backend "s3" {
     key          = "main/terraform.tfstate"
     region       = "eu-central-1"

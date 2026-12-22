@@ -8,7 +8,9 @@ credentials/
 *.tfstate
 *.tfstate.*
 *.tfvars
+backend.hcl
 # Python
+.DS_Store
 .venv/
 __pycache__/
 # dbt

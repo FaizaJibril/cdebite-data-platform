@@ -211,8 +211,9 @@ cp .env.example .env                 # then fill in values
 ### 2. Infrastructure
 ```bash
 terraform -chdir=terraform/bootstrap init && terraform -chdir=terraform/bootstrap apply
-cp terraform/main/terraform.tfvars.example terraform/main/terraform.tfvars   # set your Snowflake user name
-terraform -chdir=terraform/main init && terraform -chdir=terraform/main apply
+cp terraform/main/terraform.tfvars.example terraform/main/terraform.tfvars   # set your Snowflake org, account and user name
+cp terraform/main/backend.hcl.example terraform/main/backend.hcl             # set your state bucket name
+terraform -chdir=terraform/main init -backend-config=backend.hcl && terraform -chdir=terraform/main apply
 ```
 
 ### 3. Run Airflow

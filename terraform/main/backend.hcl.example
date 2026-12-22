@@ -1,0 +1,3 @@
+# Copy to backend.hcl (git-ignored) and fill in.
+# The bucket is the one terraform/bootstrap created: cdebite-tfstate-<your AWS account ID>
+bucket = "cdebite-tfstate-<your-aws-account-id>"

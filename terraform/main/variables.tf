@@ -15,11 +15,13 @@ variable "project" {
 
 # --- Snowflake ---
 variable "snowflake_organization" {
-  type    = string
+  description = "Snowflake organization name (set in terraform.tfvars, git-ignored)"
+  type        = string
 }
 
 variable "snowflake_account" {
-  type    = string
+  description = "Snowflake account name (set in terraform.tfvars, git-ignored)"
+  type        = string
 }
 
 variable "snowflake_human_user" {
