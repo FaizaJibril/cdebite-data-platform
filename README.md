@@ -188,6 +188,20 @@ erDiagram
 
 ---
 
+## Quick look (no credentials needed)
+
+Start Airflow from the published image ([`faiza04/cdebite-pipeline`](https://hub.docker.com/r/faiza04/cdebite-pipeline), built for Intel and Apple Silicon) to see the DAG and its tasks:
+```bash
+git clone https://github.com/FaizaJibril/cdebite-data-platform && cd cdebite-data-platform
+cp .env.example .env
+docker pull faiza04/cdebite-pipeline:latest
+PIPELINE_IMAGE=faiza04/cdebite-pipeline:latest docker compose up -d --no-build
+# UI: http://localhost:8080  (airflow / airflow)
+```
+The tasks need AWS, Snowflake and Google credentials to actually run; for a full run follow **Setup** below.
+
+---
+
 ## Setup
 
 ### Prerequisites
