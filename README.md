@@ -250,7 +250,7 @@ cd dbt && dbt build
 
 ## CI/CD
 - **CI** (`.github/workflows/ci.yml`), on every push and PR: `ruff check`, `ruff format --check`, `sqlfluff lint dbt/models`, `terraform fmt -check`, `terraform validate`.
-- **CD** (`.github/workflows/cd.yml`), after CI passes on `main`: builds `docker/Dockerfile` for Intel and Apple Silicon (`linux/amd64`, `linux/arm64`) and pushes `<user>/cdebite-pipeline:latest` and `:<commit sha>` to Docker Hub. Needs repository secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`.
+- **CD** (`.github/workflows/cd.yml`), after CI passes on `main`: builds `docker/Dockerfile` and pushes `<user>/cdebite-pipeline:latest` and `:<commit sha>` to Docker Hub. Needs repository secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`.
 
 ---
 
