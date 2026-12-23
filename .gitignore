@@ -21,3 +21,4 @@ logs/
 # Presentation (kept locally, not published)
 *.pptx
 *.key
+docs/build_presentation.js
