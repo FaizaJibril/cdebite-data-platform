@@ -8,7 +8,7 @@ An ELT platform for **CDEBite**, an on-demand food delivery company in Lisbon, P
 | Why are deliveries late? | `fct_orders.late_delay_driver`, `agg_delivery_performance` |
 | Do promo codes create repeat customers? | `agg_promo_performance` |
 | Where do users drop off in the app? | `agg_funnel_daily` |
-| Can the data be trusted? | 103 dbt tests, dedup and reconciliation in staging |
+| Can the data be trusted? | 73 dbt tests, dedup and reconciliation in staging |
 
 ---
 
@@ -140,7 +140,7 @@ erDiagram
 | 81% of deliveries fall outside rostered courier shifts | Time-based courier cost so every order is costed; `is_within_rostered_shift` exposes the gap |
 | Source columns that may change | Raw tables store `VARIANT`; staging picks fields explicitly |
 
-**Tests (103):** primary keys unique/not null, foreign-key relationships, accepted values for statuses, ranges (commission 0–100%), order-total reconciliation, every order matched to a commission contract, every delivered order costed, refunds never above order total, no future events.
+**Tests (73):** primary keys unique/not null, foreign-key relationships, accepted values for statuses, ranges (commission 0–100%), order-total reconciliation, every order matched to a commission contract, every delivered order costed, refunds never above order total, no future events.
 
 ---
 
@@ -250,7 +250,7 @@ cd dbt && dbt build
 
 ## CI/CD
 - **CI** (`.github/workflows/ci.yml`), on every push and PR: `ruff check`, `ruff format --check`, `sqlfluff lint dbt/models`, `terraform fmt -check`, `terraform validate`.
-- **CD** (`.github/workflows/cd.yml`), after CI passes on `main`: builds `docker/Dockerfile` and pushes `<user>/cdebite-pipeline:latest` and `:<commit sha>` to Docker Hub. Needs repository secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`.
+- **CD** (`.github/workflows/cd.yml`), after CI passes on `main`: builds `docker/Dockerfile` for Intel and Apple Silicon (`linux/amd64`, `linux/arm64`) and pushes `<user>/cdebite-pipeline:latest` and `:<commit sha>` to Docker Hub. Needs repository secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`.
 
 ---
 
